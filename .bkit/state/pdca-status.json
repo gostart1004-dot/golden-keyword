@@ -1,0 +1,147 @@
+{
+  "version": "3.0",
+  "lastUpdated": "2026-04-05T01:54:05.367Z",
+  "activeFeatures": [
+    "brandkeyword"
+  ],
+  "primaryFeature": "brandkeyword",
+  "features": {
+    "brandkeyword": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-04-05T01:33:46.323Z",
+        "lastUpdated": "2026-04-05T01:54:05.367Z"
+      },
+      "lastFile": "c:\\claude\\brandkeyword\\web_app.py"
+    }
+  },
+  "pipeline": {
+    "currentPhase": 1,
+    "level": "Dynamic",
+    "phaseHistory": []
+  },
+  "session": {
+    "startedAt": "2026-04-05T01:29:17.301Z",
+    "onboardingCompleted": false,
+    "lastActivity": "2026-04-05T01:54:05.367Z"
+  },
+  "history": [
+    {
+      "timestamp": "2026-04-05T01:33:46.323Z",
+      "feature": "brandkeyword",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-05T01:34:00.949Z",
+      "feature": "brandkeyword",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-05T01:34:28.808Z",
+      "feature": "brandkeyword",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-05T01:34:48.068Z",
+      "feature": "brandkeyword",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-05T01:35:05.263Z",
+      "feature": "brandkeyword",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-05T01:35:32.553Z",
+      "feature": "brandkeyword",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-05T01:44:23.369Z",
+      "feature": "brandkeyword",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-05T01:50:06.450Z",
+      "feature": "brandkeyword",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-05T01:53:04.313Z",
+      "feature": "brandkeyword",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-05T01:53:11.066Z",
+      "feature": "brandkeyword",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-05T01:53:20.122Z",
+      "feature": "brandkeyword",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-05T01:53:27.058Z",
+      "feature": "brandkeyword",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-05T01:53:33.788Z",
+      "feature": "brandkeyword",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-05T01:53:41.590Z",
+      "feature": "brandkeyword",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-05T01:53:50.564Z",
+      "feature": "brandkeyword",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-04-05T01:54:05.367Z",
+      "feature": "brandkeyword",
+      "phase": "do",
+      "action": "updated"
+    }
+  ],
+  "stateMachine": {
+    "defaultWorkflow": "default",
+    "activeWorkflows": {},
+    "totalTransitions": 0
+  },
+  "automation": {
+    "globalLevel": 2,
+    "trustScore": 40,
+    "pendingApprovals": 0,
+    "lastGateResult": null
+  },
+  "team": {
+    "enabled": true,
+    "stateFile": ".bkit/runtime/agent-state.json",
+    "eventsFile": ".bkit/runtime/agent-events.jsonl"
+  }
+}

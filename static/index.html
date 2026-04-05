@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>황금 키워드 분석기</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: #f0f2f5; color: #333; }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+
+  h1 { font-size: 1.6rem; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; }
+  .subtitle { font-size: 0.85rem; color: #666; margin-bottom: 24px; }
+
+  .card { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 16px;
+          box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+
+  label { font-size: 0.8rem; font-weight: 600; color: #555; display: block; margin-bottom: 6px; }
+
+  textarea, input, select {
+    width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px;
+    font-size: 0.9rem; font-family: inherit; transition: border .2s;
+  }
+  textarea:focus, input:focus, select:focus { outline: none; border-color: #4472c4; }
+  textarea { resize: vertical; min-height: 120px; }
+
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > * { flex: 1; min-width: 160px; }
+
+  .btn {
+    padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer;
+    font-size: 0.95rem; font-weight: 600; transition: all .2s;
+  }
+  .btn-primary { background: #4472c4; color: #fff; width: 100%; margin-top: 4px; }
+  .btn-primary:hover { background: #3560b0; }
+  .btn-primary:disabled { background: #aaa; cursor: not-allowed; }
+  .btn-download { background: #217346; color: #fff; margin-top: 12px; }
+  .btn-download:hover { background: #185c38; }
+
+  details summary { cursor: pointer; font-size: 0.82rem; color: #888; user-select: none; }
+  details summary:hover { color: #4472c4; }
+  details[open] summary { margin-bottom: 12px; }
+
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600;
+  }
+  .badge-gold   { background: #FFD700; color: #5a4200; }
+  .badge-green  { background: #90EE90; color: #1a4a1a; }
+  .badge-orange { background: #FFA500; color: #5a2800; }
+  .badge-pink   { background: #FFB6C1; color: #5a1a1a; }
+  .badge-gray   { background: #D3D3D3; color: #3a3a3a; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  th { background: #4472c4; color: #fff; padding: 9px 10px; text-align: center;
+       font-weight: 600; white-space: nowrap; }
+  td { padding: 8px 10px; border-bottom: 1px solid #eee; }
+  tr:last-child td { border-bottom: none; }
+
+  .rank-1  { background: #FFF8DC; }
+  .rank-2  { background: #F0FFF0; }
+  .rank-3  { background: #FFF5E6; }
+  .rank-x  { background: #FAFAFA; color: #999; }
+  .filtered{ background: #FFF0F0; color: #c00; }
+
+  .rank-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 12px;
+    font-size: 0.75rem; font-weight: 700;
+  }
+  .rb-1 { background: #FFD700; color: #5a4200; }
+  .rb-2 { background: #90EE90; color: #1a4a1a; }
+  .rb-3 { background: #FFA500; color: #5a2800; }
+  .rb-x { background: #D3D3D3; color: #555; }
+  .rb-f { background: #FFB6C1; color: #c00; }
+
+  .spinner { display: none; text-align: center; padding: 32px; color: #4472c4; font-size: 0.9rem; }
+  .spinner.show { display: block; }
+  .spinner::before {
+    content: ''; display: block; width: 36px; height: 36px; border: 4px solid #dde;
+    border-top-color: #4472c4; border-radius: 50%; animation: spin 0.7s linear infinite;
+    margin: 0 auto 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .summary-bar {
+    display: flex; gap: 12px; flex-wrap: wrap;
+    padding: 12px 0; border-top: 1px solid #eee; margin-top: 4px;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-size: 1.4rem; font-weight: 700; }
+  .stat-lbl { font-size: 0.72rem; color: #888; }
+
+  .overflow { overflow-x: auto; }
+
+  .notice { background: #fff8e1; border-left: 4px solid #f9a825;
+            padding: 10px 14px; border-radius: 6px; font-size: 0.8rem;
+            color: #5a4200; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>황금 키워드 분석기</h1>
+  <p class="subtitle">네이버 검색광고 API + 통합검색 분석으로 인기글 상위 노출 키워드를 찾습니다</p>
+
+  <div class="notice">
+    Render 서버(미국)에서 실행 시 네이버 스크래핑이 차단될 수 있습니다.
+    차단 시 <strong>스크래핑 생략</strong>을 체크하면 검색량 데이터만 조회합니다.
+  </div>
+
+  <div class="card">
+    <label>키워드 입력 <span style="color:#999;font-weight:400">(한 줄에 하나)</span></label>
+    <textarea id="keywords" placeholder="재테크&#10;부업&#10;투잡&#10;블로그수익"></textarea>
+
+    <div class="row" style="margin-top:14px">
+      <div>
+        <label>분야 모드</label>
+        <select id="mode">
+          <option value="non_shopping">비쇼핑 (검색량 200↑)</option>
+          <option value="shopping">쇼핑 (검색량 1,000↑)</option>
+          <option value="custom">커스텀</option>
+        </select>
+      </div>
+      <div>
+        <label>최소 모바일 검색량 <span id="min-search-hint" style="color:#aaa">(모드로 자동 설정)</span></label>
+        <input type="number" id="min-search" placeholder="예: 300" disabled>
+      </div>
+      <div>
+        <label>문서비율 최대값</label>
+        <input type="number" id="doc-ratio" value="15" step="1" min="1">
+      </div>
+    </div>
+
+    <div style="margin-top:12px">
+      <label>
+        <input type="checkbox" id="no-scrape"> &nbsp;스크래핑 생략 (검색량만 조회, 빠름)
+      </label>
+    </div>
+
+    <details style="margin-top:14px">
+      <summary>API 키 직접 입력 (서버 환경변수 미설정 시)</summary>
+      <div class="row">
+        <div>
+          <label>Customer ID</label>
+          <input type="text" id="customer-id" placeholder="숫자">
+        </div>
+        <div>
+          <label>Access License</label>
+          <input type="text" id="access-license" placeholder="01000000...">
+        </div>
+        <div>
+          <label>Secret Key</label>
+          <input type="text" id="secret-key" placeholder="AQAAAA...">
+        </div>
+      </div>
+    </details>
+
+    <button class="btn btn-primary" id="btn-analyze" onclick="runAnalyze()">분석 시작</button>
+  </div>
+
+  <div class="spinner" id="spinner">분석 중입니다... 키워드당 약 3초 소요</div>
+
+  <div id="result-area" style="display:none">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+        <strong style="font-size:1rem">분석 결과</strong>
+        <button class="btn btn-download" onclick="downloadExcel()">Excel 다운로드</button>
+      </div>
+      <div class="summary-bar" id="summary-bar"></div>
+      <div class="legend">
+        <span class="badge badge-gold">★ 1순위 황금</span>
+        <span class="badge badge-green">✓ 2순위</span>
+        <span class="badge badge-orange">△ 3순위 하단</span>
+        <span class="badge badge-gray">— 카페 미노출</span>
+        <span class="badge badge-pink">✕ 필터 제외</span>
+      </div>
+      <div class="overflow">
+        <table>
+          <thead>
+            <tr>
+              <th>키워드</th>
+              <th>모바일검색량</th>
+              <th>문서수</th>
+              <th>문서비율</th>
+              <th>카페위치</th>
+              <th>섹션순서</th>
+              <th>등급</th>
+              <th>제외사유</th>
+            </tr>
+          </thead>
+          <tbody id="result-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let lastRequest = null;
+
+document.getElementById('mode').addEventListener('change', function() {
+  const custom = this.value === 'custom';
+  document.getElementById('min-search').disabled = !custom;
+  document.getElementById('min-search-hint').textContent = custom ? '' : '(모드로 자동 설정)';
+});
+
+function buildRequest() {
+  const keywords = document.getElementById('keywords').value
+    .split('\n').map(s => s.trim()).filter(Boolean);
+  return {
+    keywords,
+    mode: document.getElementById('mode').value,
+    min_search: parseInt(document.getElementById('min-search').value) || null,
+    doc_ratio_max: parseFloat(document.getElementById('doc-ratio').value) || 15,
+    scrape: !document.getElementById('no-scrape').checked,
+    customer_id: document.getElementById('customer-id').value.trim(),
+    access_license: document.getElementById('access-license').value.trim(),
+    secret_key: document.getElementById('secret-key').value.trim(),
+  };
+}
+
+async function runAnalyze() {
+  const req = buildRequest();
+  if (!req.keywords.length) { alert('키워드를 입력하세요.'); return; }
+
+  lastRequest = req;
+  document.getElementById('btn-analyze').disabled = true;
+  document.getElementById('spinner').classList.add('show');
+  document.getElementById('result-area').style.display = 'none';
+
+  try {
+    const resp = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req),
+    });
+    const data = await resp.json();
+    if (data.error) { alert(data.error); return; }
+    renderResults(data.results);
+  } catch (e) {
+    alert('오류가 발생했습니다: ' + e.message);
+  } finally {
+    document.getElementById('btn-analyze').disabled = false;
+    document.getElementById('spinner').classList.remove('show');
+  }
+}
+
+function renderResults(results) {
+  const tbody = document.getElementById('result-body');
+  tbody.innerHTML = '';
+
+  const gold = results.filter(r => r.pass_filter && r.rank === 1).length;
+  const silver = results.filter(r => r.pass_filter && r.rank === 2).length;
+  const third = results.filter(r => r.pass_filter && r.rank === 3).length;
+  const noshow = results.filter(r => r.pass_filter && r.rank === null).length;
+  const filtered = results.filter(r => !r.pass_filter).length;
+
+  document.getElementById('summary-bar').innerHTML = [
+    stat(results.length, '전체'),
+    stat(gold, '★ 황금', '#b8860b'),
+    stat(silver, '✓ 2순위', '#2e7d32'),
+    stat(third, '△ 3순위', '#e65100'),
+    stat(noshow, '미노출', '#666'),
+    stat(filtered, '제외', '#c00'),
+  ].join('');
+
+  results.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.className = rowClass(r);
+    tr.innerHTML = `
+      <td><strong>${esc(r.keyword)}</strong></td>
+      <td style="text-align:right">${fmt(r.mobile_search)}</td>
+      <td style="text-align:right">${fmt(r.doc_count)}</td>
+      <td style="text-align:right">${r.doc_ratio > 0 ? r.doc_ratio.toFixed(1) : '-'}</td>
+      <td style="text-align:center">${r.cafe_found ? r.cafe_position + '/' + r.total_sections : '-'}</td>
+      <td style="font-size:0.75rem;color:#888">${esc(r.sections || '-')}</td>
+      <td style="text-align:center">${rankBadge(r)}</td>
+      <td style="font-size:0.78rem;color:#c00">${esc(r.filter_reason || '')}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('result-area').style.display = 'block';
+}
+
+function rowClass(r) {
+  if (!r.pass_filter) return 'filtered';
+  if (r.rank === 1) return 'rank-1';
+  if (r.rank === 2) return 'rank-2';
+  if (r.rank === 3) return 'rank-3';
+  return 'rank-x';
+}
+
+function rankBadge(r) {
+  if (!r.pass_filter) return `<span class="rank-badge rb-f">제외</span>`;
+  if (r.rank === 1) return `<span class="rank-badge rb-1">★ 황금</span>`;
+  if (r.rank === 2) return `<span class="rank-badge rb-2">✓ 2순위</span>`;
+  if (r.rank === 3) return `<span class="rank-badge rb-3">△ 3순위</span>`;
+  return `<span class="rank-badge rb-x">미노출</span>`;
+}
+
+function stat(n, label, color = '#333') {
+  return `<div class="stat"><div class="stat-num" style="color:${color}">${n}</div><div class="stat-lbl">${label}</div></div>`;
+}
+
+function fmt(n) { return n ? n.toLocaleString() : '-'; }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+async function downloadExcel() {
+  if (!lastRequest) return;
+  const resp = await fetch('/api/download', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(lastRequest),
+  });
+  const blob = await resp.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'golden_keywords.xlsx'; a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: golden-keyword
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn web_app:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: NAVER_AD_CUSTOMER_ID
+        sync: false
+      - key: NAVER_AD_ACCESS_LICENSE
+        sync: false
+      - key: NAVER_AD_SECRET_KEY
+        sync: false
